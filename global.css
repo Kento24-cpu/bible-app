@@ -1,2 +1,27 @@
 @import 'tailwindcss';
 @import 'uniwind';
+
+/* Papel e imprenta: cool paper, ink, binding blue, warm reading mark. */
+@theme {
+  --color-paper: #f6f7f9;
+  --color-night: #12161b;
+  --color-surface: #eceef2;
+  --color-panel: #1b2027;
+
+  --color-ink: #161e28;
+  --color-chalk: #e7eaee;
+  --color-muted: #59656f;
+  --color-dusk: #9ba6b2;
+
+  --color-bind: #2b4c7e;
+  --color-azure: #8fb4e8;
+
+  --color-read: #efe4ce;
+  --color-read-dark: #2a2418;
+
+  --color-rule: #d8dde4;
+  --color-rule-dark: #2a3138;
+
+  --font-serif: Literata_400Regular;
+  --font-serif-bold: Literata_600SemiBold;
+}
