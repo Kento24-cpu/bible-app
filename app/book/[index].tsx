@@ -3,11 +3,12 @@ import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-nati
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenHeader } from '@/components/screen-header';
 import { BOOKS, chapterCount } from '@/lib/bible';
 import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
 
 const COLUMNS = 5;
-const H_PADDING = 16;
+const H_PADDING = 20;
 const GAP = 8;
 
 export default function BookScreen() {
@@ -38,57 +39,51 @@ export default function BookScreen() {
     return null;
   }
 
-  const chapters = Array.from({ length: chapterCount(bookIndex) }, (_, i) => i + 1);
+  const total = chapterCount(bookIndex);
+  const chapters = Array.from({ length: total }, (_, i) => i + 1);
   const cellSize = Math.floor((width - H_PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
-  const currentChapter = position?.bookIndex === bookIndex ? position.chapter : null;
+  const here = position?.bookIndex === bookIndex ? position : null;
 
   return (
-    <View className="flex-1 bg-white dark:bg-black" style={{ paddingTop: insets.top }}>
-      <View className="px-4 pt-3">
-        <Pressable hitSlop={8} onPress={() => router.back()} className="self-start py-1">
-          <Text className="text-base font-semibold text-blue-600">Atrás</Text>
+    <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
+      <ScreenHeader
+        title={BOOKS[bookIndex]}
+        subtitle={`${total} ${total === 1 ? 'capítulo' : 'capítulos'}`}
+        onBack={() => router.back()}
+      />
+      {here ? (
+        <Pressable
+          accessibilityRole="button"
+          className="mx-5 mt-5 rounded bg-mark px-4 py-3"
+          onPress={() =>
+            router.push({
+              pathname: '/chapter/[index]/[chapter]',
+              params: { index: String(here.bookIndex), chapter: String(here.chapter) },
+            })
+          }>
+          <Text className="text-[12px] text-muted">Continuar leyendo</Text>
+          <Text className="mt-0.5 font-serif text-[17px] text-ink">
+            {`${BOOKS[here.bookIndex]} ${here.chapter}:${here.verse}`}
+          </Text>
         </Pressable>
-        <Text className="mt-2 text-4xl font-bold text-slate-900 dark:text-slate-100">
-          {BOOKS[bookIndex]}
-        </Text>
-        <Text className="mt-1 text-base text-slate-600 dark:text-slate-400">
-          Elige un capítulo
-        </Text>
-        {position ? (
-          <Pressable
-            className="mt-4 rounded-2xl bg-blue-100 px-4 py-3 dark:bg-blue-950"
-            onPress={() =>
-              router.push({
-                pathname: '/chapter/[index]/[chapter]',
-                params: {
-                  index: String(position.bookIndex),
-                  chapter: String(position.chapter),
-                },
-              })
-            }>
-            <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Continuar leyendo
-            </Text>
-            <Text className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
-              {`${BOOKS[position.bookIndex]} ${position.chapter}:${position.verse}`}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      ) : null}
       <FlatList
         data={chapters}
         keyExtractor={(chapter) => String(chapter)}
         numColumns={COLUMNS}
         columnWrapperClassName="gap-2"
-        contentContainerClassName="gap-2 px-4 pt-4 pb-6"
+        contentContainerClassName="gap-2 px-5 pt-6 pb-8"
         renderItem={({ item }) => {
-          const isCurrent = item === currentChapter;
+          const isCurrent = item === here?.chapter;
 
           return (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Capítulo ${item}`}
+              accessibilityState={{ selected: isCurrent }}
               style={{ width: cellSize, height: cellSize }}
-              className={`items-center justify-center rounded-2xl ${
-                isCurrent ? 'bg-blue-500' : 'bg-blue-50 dark:bg-slate-800'
+              className={`items-center justify-center rounded-[3px] border ${
+                isCurrent ? 'border-accent bg-accent' : 'border-rule bg-surface'
               }`}
               onPress={() =>
                 router.push({
@@ -97,9 +92,7 @@ export default function BookScreen() {
                 })
               }>
               <Text
-                className={`text-base font-medium ${
-                  isCurrent ? 'text-white' : 'text-slate-900 dark:text-slate-100'
-                }`}>
+                className={`font-serif text-[18px] ${isCurrent ? 'text-paper' : 'text-ink'}`}>
                 {item}
               </Text>
             </Pressable>
