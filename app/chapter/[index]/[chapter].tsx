@@ -3,7 +3,9 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenHeader } from '@/components/screen-header';
 import { BOOKS, chapterCount, getVerses } from '@/lib/bible';
+import { getPreferences, READING_SCALE, type TextSize } from '@/lib/preferences';
 import { getReadingPosition, saveReadingPosition } from '@/lib/reading-position';
 
 export default function ChapterScreen() {
@@ -11,6 +13,7 @@ export default function ChapterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
+  const [textSize, setTextSize] = useState<TextSize>('normal');
 
   const bookIndex = Number(index);
   const chapterNumber = Number(chapter);
@@ -28,13 +31,12 @@ export default function ChapterScreen() {
 
       setSelectedVerse(null);
       getReadingPosition().then((saved) => {
-        if (
-          active &&
-          saved?.bookIndex === bookIndex &&
-          saved.chapter === chapterNumber
-        ) {
+        if (active && saved?.bookIndex === bookIndex && saved.chapter === chapterNumber) {
           setSelectedVerse(saved.verse);
         }
+      });
+      getPreferences().then((preferences) => {
+        if (active) setTextSize(preferences.textSize);
       });
 
       return () => {
@@ -49,6 +51,7 @@ export default function ChapterScreen() {
 
   const verses = getVerses(bookIndex, chapterNumber);
   const total = chapterCount(bookIndex);
+  const scale = READING_SCALE[textSize];
   const goToChapter = (value: number) =>
     router.replace({
       pathname: '/chapter/[index]/[chapter]',
@@ -61,39 +64,31 @@ export default function ChapterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white dark:bg-black" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center justify-between px-4 pt-3">
-        <Pressable hitSlop={8} onPress={() => router.back()} className="py-1">
-          <Text className="text-base font-semibold text-blue-600">Atrás</Text>
-        </Pressable>
-        <View className="rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800">
-          <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">RV1909</Text>
-        </View>
-      </View>
-      <Text className="px-4 pb-3 pt-3 text-4xl font-bold text-slate-900 dark:text-slate-100">
-        {`${BOOKS[bookIndex]} ${chapterNumber}`}
-      </Text>
+    <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
+      <ScreenHeader
+        title={`${BOOKS[bookIndex]} ${chapterNumber}`}
+        onBack={() => router.back()}
+        trailing={<Text className="pb-1.5 text-[12px] text-muted">Reina-Valera 1909</Text>}
+      />
       <FlatList
         data={verses}
         keyExtractor={(verse) => String(verse.verse)}
-        contentContainerClassName="gap-1 px-3 pb-6"
+        contentContainerClassName="gap-1.5 px-4 pb-6 pt-5"
         renderItem={({ item }) => {
           const selected = item.verse === selectedVerse;
 
           return (
             <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={selected ? `Versículo ${item.verse}, guardado` : undefined}
               onPress={() => selectVerse(item.verse)}
-              style={selected ? { backgroundColor: '#659DF2' } : undefined}
-              className="rounded-2xl px-3 py-2">
+              className={`-mx-1 rounded px-3 py-1.5 ${selected ? 'bg-mark' : ''}`}>
               <Text
-                className={`text-base leading-7 ${
-                  selected ? 'text-white' : 'text-slate-800 dark:text-slate-200'
-                }`}>
-                <Text
-                  className={`font-semibold ${
-                    selected ? 'text-white' : 'text-slate-900 dark:text-slate-100'
-                  }`}>
-                  {item.verse}{' '}
+                className="font-serif text-ink"
+                style={{ fontSize: scale.fontSize, lineHeight: scale.lineHeight }}>
+                <Text className="font-serif-bold text-accent" style={{ fontSize: scale.fontSize * 0.74 }}>
+                  {`${item.verse}  `}
                 </Text>
                 {item.text}
               </Text>
@@ -102,25 +97,36 @@ export default function ChapterScreen() {
         }}
       />
       <View
-        className="flex-row items-center justify-between border-t border-slate-200 px-4 pt-3 dark:border-slate-800"
-        style={{ paddingBottom: insets.bottom + 12 }}>
-        {chapterNumber > 1 ? (
-          <Pressable onPress={() => goToChapter(chapterNumber - 1)}>
-            <Text className="text-base text-blue-600">Anterior</Text>
+        className="border-t border-rule px-4 pt-2"
+        style={{ paddingBottom: insets.bottom + 8 }}>
+        <View className="flex-row items-center">
+          <Pressable
+            disabled={chapterNumber <= 1}
+            hitSlop={12}
+            accessibilityRole="button"
+            className="min-h-11 flex-1 justify-center py-2"
+            onPress={() => goToChapter(chapterNumber - 1)}>
+            {chapterNumber > 1 ? (
+              <Text className="text-[15px] font-semibold text-accent">Anterior</Text>
+            ) : null}
           </Pressable>
-        ) : (
-          <View />
-        )}
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
-          {`${chapterNumber} / ${total}`}
-        </Text>
-        {chapterNumber < total ? (
-          <Pressable onPress={() => goToChapter(chapterNumber + 1)}>
-            <Text className="text-base text-blue-600">Siguiente</Text>
+          <Text className="text-[13px] text-muted">{`${chapterNumber} / ${total}`}</Text>
+          <Pressable
+            disabled={chapterNumber >= total}
+            hitSlop={12}
+            accessibilityRole="button"
+            className="min-h-11 flex-1 items-end justify-center py-2"
+            onPress={() => goToChapter(chapterNumber + 1)}>
+            {chapterNumber < total ? (
+              <Text className="text-[15px] font-semibold text-accent">Siguiente</Text>
+            ) : null}
           </Pressable>
-        ) : (
-          <View />
-        )}
+        </View>
+        {selectedVerse ? (
+          <Text className="pb-1 text-center text-[12px] text-muted">
+            {`Aquí te quedaste · versículo ${selectedVerse}`}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

@@ -65,3 +65,36 @@ describe('<SettingsScreen />', () => {
     expect(alertSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('<SettingsScreen /> preferences', () => {
+  test('remembers the chosen text size', async () => {
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+
+    const { getByText } = await render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(getByText('Grande'));
+    });
+
+    await waitFor(async () => {
+      const stored = JSON.parse(await AsyncStorage.getItem('preferences'));
+      expect(stored.textSize).toBe('large');
+    });
+  });
+
+  test('remembers the chosen theme', async () => {
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+    const { Uniwind } = require('uniwind');
+    const setTheme = jest.spyOn(Uniwind, 'setTheme');
+
+    const { getByText } = await render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(getByText('Oscuro'));
+    });
+
+    await waitFor(async () => {
+      const stored = JSON.parse(await AsyncStorage.getItem('preferences'));
+      expect(stored.theme).toBe('dark');
+    });
+    expect(setTheme).toHaveBeenCalledWith('dark');
+  });
+});

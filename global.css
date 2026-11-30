@@ -1,2 +1,33 @@
 @import 'tailwindcss';
 @import 'uniwind';
+
+@theme {
+  --font-serif: 'Literata_400Regular';
+  --font-serif-bold: 'Literata_600SemiBold';
+}
+
+/* Papel e imprenta: cool paper, ink, binding blue, warm reading mark.
+   One name per role, so screens never spell a colour twice. */
+@layer theme {
+  :root {
+    @variant light {
+      --color-paper: #f6f7f9;
+      --color-surface: #eceef2;
+      --color-ink: #161e28;
+      --color-muted: #59656f;
+      --color-accent: #2b4c7e;
+      --color-mark: #efe4ce;
+      --color-rule: #d8dde4;
+    }
+
+    @variant dark {
+      --color-paper: #12161b;
+      --color-surface: #1b2027;
+      --color-ink: #e7eaee;
+      --color-muted: #9ba6b2;
+      --color-accent: #8fb4e8;
+      --color-mark: #2a2418;
+      --color-rule: #2a3138;
+    }
+  }
+}

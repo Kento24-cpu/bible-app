@@ -22,7 +22,7 @@
       "package": "com.bibleproject.bibleapp",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#659DF2",
+        "backgroundColor": "#1e3b62",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
