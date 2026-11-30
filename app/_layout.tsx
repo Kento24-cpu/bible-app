@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { loadBible } from '@/lib/bible';
+import { applyTheme, getPreferences } from '@/lib/preferences';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -20,6 +21,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadBible().finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    getPreferences().then((saved) => applyTheme(saved.theme));
   }, []);
 
   const loading = !ready || (!fontsLoaded && !fontError);
