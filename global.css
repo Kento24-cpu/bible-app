@@ -1,27 +1,33 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
-/* Papel e imprenta: cool paper, ink, binding blue, warm reading mark. */
 @theme {
-  --color-paper: #f6f7f9;
-  --color-night: #12161b;
-  --color-surface: #eceef2;
-  --color-panel: #1b2027;
+  --font-serif: 'Literata_400Regular';
+  --font-serif-bold: 'Literata_600SemiBold';
+}
 
-  --color-ink: #161e28;
-  --color-chalk: #e7eaee;
-  --color-muted: #59656f;
-  --color-dusk: #9ba6b2;
+/* Papel e imprenta: cool paper, ink, binding blue, warm reading mark.
+   One name per role, so screens never spell a colour twice. */
+@layer theme {
+  :root {
+    @variant light {
+      --color-paper: #f6f7f9;
+      --color-surface: #eceef2;
+      --color-ink: #161e28;
+      --color-muted: #59656f;
+      --color-accent: #2b4c7e;
+      --color-mark: #efe4ce;
+      --color-rule: #d8dde4;
+    }
 
-  --color-bind: #2b4c7e;
-  --color-azure: #8fb4e8;
-
-  --color-read: #efe4ce;
-  --color-read-dark: #2a2418;
-
-  --color-rule: #d8dde4;
-  --color-rule-dark: #2a3138;
-
-  --font-serif: Literata_400Regular;
-  --font-serif-bold: Literata_600SemiBold;
+    @variant dark {
+      --color-paper: #12161b;
+      --color-surface: #1b2027;
+      --color-ink: #e7eaee;
+      --color-muted: #9ba6b2;
+      --color-accent: #8fb4e8;
+      --color-mark: #2a2418;
+      --color-rule: #2a3138;
+    }
+  }
 }

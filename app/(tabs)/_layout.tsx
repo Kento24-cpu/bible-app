@@ -1,23 +1,26 @@
 import { Tabs } from 'expo-router';
 import { BookOpen, Settings } from 'lucide-react-native';
-import { useUniwind } from 'uniwind';
+
+import { useToken } from '@/lib/use-token';
 
 export default function TabLayout() {
-  const { theme } = useUniwind();
-  const dark = theme === 'dark';
+  const accent = useToken('accent');
+  const muted = useToken('muted');
+  const paper = useToken('paper');
+  const rule = useToken('rule');
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         animation: 'fade',
-        tabBarActiveTintColor: dark ? '#60a5fa' : '#2563eb',
-        tabBarInactiveTintColor: dark ? '#94a3b8' : '#64748b',
+        tabBarActiveTintColor: accent,
+        tabBarInactiveTintColor: muted,
         tabBarStyle: {
-          backgroundColor: dark ? '#000000' : '#ffffff',
-          borderTopColor: dark ? '#1e293b' : '#e2e8f0',
+          backgroundColor: paper,
+          borderTopColor: rule,
         },
-        tabBarLabelStyle: { fontSize: 13, fontWeight: '600' },
+        tabBarLabelStyle: { fontFamily: 'Literata_600SemiBold', fontSize: 12 },
       }}>
       <Tabs.Screen
         name="index"
