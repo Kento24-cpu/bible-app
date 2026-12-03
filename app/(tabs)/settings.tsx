@@ -66,8 +66,7 @@ function Choices<T extends string>({
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const version = Constants.expoConfig?.version ?? '1.0.0';
-  const [checking, setChecking] = useState(false);
-  const [upToDate, setUpToDate] = useState(false);
+  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'up-to-date'>('idle');
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
 
   useFocusEffect(
@@ -98,22 +97,21 @@ export default function SettingsScreen() {
       return;
     }
 
-    setChecking(true);
+    setUpdateState('checking');
 
     try {
       const update = await Updates.checkForUpdateAsync();
 
       if (!update.isAvailable) {
-        setUpToDate(true);
+        setUpdateState('up-to-date');
         return;
       }
 
       await Updates.fetchUpdateAsync();
       await Updates.reloadAsync();
     } catch {
+      setUpdateState('idle');
       Alert.alert('Actualizaciones', 'No se pudo buscar la actualización. Inténtalo de nuevo.');
-    } finally {
-      setChecking(false);
     }
   };
 
@@ -173,13 +171,16 @@ export default function SettingsScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          disabled={checking}
+          disabled={updateState === 'checking'}
           className="min-h-11 justify-center border-b border-rule"
           onPress={checkForUpdates}>
-          <Text className={`text-[15px] text-accent ${checking ? 'opacity-60' : ''}`}>
-            {checking ? 'Buscando...' : upToDate ? 'Ya estás al día' : 'Buscar actualizaciones'}
+          <Text className={`text-[15px] text-accent ${updateState === 'checking' ? 'opacity-60' : ''}`}>
+            {updateState === 'checking' ? 'Buscando...' : 'Buscar actualizaciones'}
           </Text>
         </Pressable>
+        {updateState === 'up-to-date' ? (
+          <Text className="py-2 text-[13px] text-muted">Ya estás al día</Text>
+        ) : null}
       </View>
     </View>
   );

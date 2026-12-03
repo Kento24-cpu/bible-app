@@ -50,6 +50,22 @@ describe('<SettingsScreen />', () => {
     expect(mockReloadAsync).not.toHaveBeenCalled();
   });
 
+  test('checks again when pressed a second time', async () => {
+    mockCheckForUpdateAsync.mockResolvedValue({ isAvailable: false } as never);
+
+    const { getByText } = await render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(getByText('Buscar actualizaciones'));
+    });
+    await waitFor(() => expect(getByText('Ya estás al día')).toBeTruthy());
+
+    await act(async () => {
+      fireEvent.press(getByText('Buscar actualizaciones'));
+    });
+
+    expect(mockCheckForUpdateAsync).toHaveBeenCalledTimes(2);
+  });
+
   test('downloads an available update and reloads the app', async () => {
     mockCheckForUpdateAsync.mockResolvedValue({ isAvailable: true } as never);
     mockFetchUpdateAsync.mockResolvedValue({ isNew: true } as never);
