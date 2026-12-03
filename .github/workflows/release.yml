@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -35,10 +35,9 @@ jobs:
           build=false
           release=false
 
-          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
-            echo "manual run: build the APK without publishing a release"
-            build=true
-          elif [ "$GITHUB_REF_TYPE" = "tag" ]; then
+          released() { gh release view "$tag" >/dev/null 2>&1; }
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "tag" ]; then
             if [ "$GITHUB_REF_NAME" != "$tag" ]; then
               echo "::error::app.json version ($version) does not match tag ($GITHUB_REF_NAME)"
               exit 1
@@ -47,13 +46,22 @@ jobs:
               echo "::error::tag $GITHUB_REF_NAME points to a commit that is not on main"
               exit 1
             fi
-            build=true
-            release=true
-          elif gh release view "$tag" >/dev/null 2>&1; then
-            echo "release $tag already published, nothing to do"
+            if released; then
+              echo "release $tag already published, nothing to do"
+            else
+              build=true
+              release=true
+            fi
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if released; then
+              echo "release $tag already published, nothing to do"
+            else
+              build=true
+              release=true
+            fi
           else
+            echo "manual run: building the APK without publishing a release"
             build=true
-            release=true
           fi
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
