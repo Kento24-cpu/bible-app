@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router';
 import { BookOpen, Settings, Star } from 'lucide-react-native';
 
+import { getFavorites, onFavoritesChange } from '@/lib/favorites';
 import { useToken } from '@/lib/use-token';
 
 export default function TabLayout() {
@@ -8,6 +10,21 @@ export default function TabLayout() {
   const muted = useToken('muted');
   const paper = useToken('paper');
   const rule = useToken('rule');
+  const [favoriteCount, setFavoriteCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    getFavorites().then((saved) => {
+      if (active) setFavoriteCount(saved.length);
+    });
+    const unsubscribe = onFavoritesChange((saved) => setFavoriteCount(saved.length));
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
 
   return (
     <Tabs
@@ -34,6 +51,8 @@ export default function TabLayout() {
         options={{
           title: 'Favoritos',
           tabBarIcon: ({ color, size }) => <Star color={color} size={size} />,
+          tabBarBadge: favoriteCount > 0 ? favoriteCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: accent, color: paper },
         }}
       />
       <Tabs.Screen

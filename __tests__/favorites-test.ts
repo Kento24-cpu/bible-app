@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getFavorites, sameRef, toggleFavorite } from '../lib/favorites';
+import { getFavorites, onFavoritesChange, sameRef, toggleFavorite } from '../lib/favorites';
 
 const ref = { bookIndex: 42, chapter: 3, verse: 16 };
 
@@ -39,6 +39,19 @@ describe('favorites', () => {
     await AsyncStorage.setItem('favorites', '{not json');
 
     expect(await getFavorites()).toEqual([]);
+  });
+
+  test('tells listeners about every change and stops when unsubscribed', async () => {
+    const seen: number[] = [];
+    const unsubscribe = onFavoritesChange((saved) => seen.push(saved.length));
+
+    await toggleFavorite(ref);
+    await toggleFavorite({ bookIndex: 18, chapter: 23, verse: 1 });
+    expect(seen).toEqual([1, 2]);
+
+    unsubscribe();
+    await toggleFavorite(ref);
+    expect(seen).toEqual([1, 2]);
   });
 
   test('sameRef compares all three parts', () => {

@@ -4,6 +4,16 @@ import { BOOKS, chapterCount, verseText, type VerseRef } from '@/lib/bible';
 
 const KEY = 'favorites';
 
+// In-memory only: the tab badge follows saves made while the app is open.
+const listeners = new Set<(favorites: VerseRef[]) => void>();
+
+export function onFavoritesChange(listener: (favorites: VerseRef[]) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 function isValidRef(value: unknown): value is VerseRef {
   if (typeof value !== 'object' || value === null) return false;
 
@@ -45,5 +55,6 @@ export async function toggleFavorite(ref: VerseRef): Promise<VerseRef[]> {
     : [ref, ...favorites];
 
   await AsyncStorage.setItem(KEY, JSON.stringify(next));
+  listeners.forEach((listener) => listener(next));
   return next;
 }
