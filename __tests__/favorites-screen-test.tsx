@@ -12,6 +12,9 @@ jest.mock('expo-router', () => {
   };
 });
 
+// The first render pays for the bible load and CI runners are slower than a laptop.
+jest.setTimeout(15000);
+
 beforeEach(() => AsyncStorage.clear());
 
 describe('<FavoritesScreen />', () => {
