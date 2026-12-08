@@ -109,3 +109,10 @@ export function getVerses(bookIndex: number, chapter: number): Verse[] {
   const verses = books?.[bookIndex]?.chapters[chapter - 1]?.verses;
   return verses ? verses.filter((verse) => verse.text.trim() !== '') : [];
 }
+
+export type VerseRef = { bookIndex: number; chapter: number; verse: number };
+
+// Undefined when the reference does not exist in this translation.
+export function verseText({ bookIndex, chapter, verse }: VerseRef): string | undefined {
+  return getVerses(bookIndex, chapter).find((entry) => entry.verse === verse)?.text;
+}

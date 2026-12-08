@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount } from '@/lib/bible';
+import { BOOKS, chapterCount, verseText } from '@/lib/bible';
+import { verseOfTheDay } from '@/lib/daily-verse';
 import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
 import { useToken } from '@/lib/use-token';
 
@@ -67,6 +68,8 @@ export default function HomeScreen() {
 
   const testament = TESTAMENTS.find((entry) => entry.key === testamentKey) ?? TESTAMENTS[0];
   const rows = rowsFor(testament.from, testament.to);
+  const daily = verseOfTheDay();
+  const dailyText = verseText(daily);
 
   return (
     <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
@@ -100,28 +103,54 @@ export default function HomeScreen() {
         keyExtractor={(row) => (row.kind === 'section' ? `s-${row.label}` : `b-${row.index}`)}
         contentContainerClassName="px-5 pb-8"
         ListHeaderComponent={
-          position ? (
-            <Pressable
-              accessibilityRole="button"
-              className="mt-5 flex-row items-center justify-between rounded bg-mark px-4 py-3"
-              onPress={() =>
-                router.push({
-                  pathname: '/chapter/[index]/[chapter]',
-                  params: {
-                    index: String(position.bookIndex),
-                    chapter: String(position.chapter),
-                  },
-                })
-              }>
-              <View>
-                <Text className="text-[12px] text-muted">Continuar leyendo</Text>
-                <Text className="mt-0.5 font-serif text-[17px] text-ink">
-                  {`${BOOKS[position.bookIndex]} ${position.chapter}:${position.verse}`}
+          <View>
+            {dailyText ? (
+              <Pressable
+                accessibilityRole="button"
+                className="mt-5 rounded border border-rule bg-surface px-4 py-3"
+                onPress={() =>
+                  router.push({
+                    pathname: '/chapter/[index]/[chapter]',
+                    params: {
+                      index: String(daily.bookIndex),
+                      chapter: String(daily.chapter),
+                    },
+                  })
+                }>
+                <Text className="text-[12px] font-semibold text-accent">Versículo del día</Text>
+                <Text
+                  numberOfLines={4}
+                  className="mt-1.5 font-serif text-[15px] leading-6 text-ink">
+                  {dailyText}
                 </Text>
-              </View>
-              <ChevronRight size={18} color={muted} />
-            </Pressable>
-          ) : undefined
+                <Text className="mt-2 text-[13px] text-muted">
+                  {`${BOOKS[daily.bookIndex]} ${daily.chapter}:${daily.verse}`}
+                </Text>
+              </Pressable>
+            ) : null}
+            {position ? (
+              <Pressable
+                accessibilityRole="button"
+                className="mt-5 flex-row items-center justify-between rounded bg-mark px-4 py-3"
+                onPress={() =>
+                  router.push({
+                    pathname: '/chapter/[index]/[chapter]',
+                    params: {
+                      index: String(position.bookIndex),
+                      chapter: String(position.chapter),
+                    },
+                  })
+                }>
+                <View>
+                  <Text className="text-[12px] text-muted">Continuar leyendo</Text>
+                  <Text className="mt-0.5 font-serif text-[17px] text-ink">
+                    {`${BOOKS[position.bookIndex]} ${position.chapter}:${position.verse}`}
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={muted} />
+              </Pressable>
+            ) : null}
+          </View>
         }
         renderItem={({ item }) => {
           if (item.kind === 'section') {

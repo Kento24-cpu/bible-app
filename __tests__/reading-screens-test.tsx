@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import BookScreen from '../app/book/[index]';
 import ChapterScreen from '../app/chapter/[index]/[chapter]';
@@ -27,6 +28,23 @@ describe('reading screens', () => {
     const { getByText, queryByText } = await render(<ChapterScreen />);
     expect(queryByText('Anterior')).toBeNull();
     getByText('Siguiente');
+  });
+
+  test('a selected verse can be saved and shared', async () => {
+    await AsyncStorage.clear();
+    mockParams = { index: '42', chapter: '3' };
+
+    const { getByLabelText, getByText, queryByText } = await render(<ChapterScreen />);
+
+    expect(queryByText('Compartir')).toBeNull();
+
+    fireEvent.press(getByLabelText('Versículo 1'));
+
+    await waitFor(() => getByText('Compartir'));
+    fireEvent.press(getByText('Guardar'));
+
+    await waitFor(() => getByText('Guardado'));
+    expect(await AsyncStorage.getItem('favorites')).toContain('"verse":1');
   });
 
   test('book screen renders the chapter grid', async () => {
