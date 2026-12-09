@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight } from 'lucide-react-native';
 
+import { ContinueReading } from '@/components/continue-reading';
 import { ScreenHeader } from '@/components/screen-header';
 import { BOOKS, chapterCount, formatRef, verseText } from '@/lib/bible';
 import { verseOfTheDay } from '@/lib/daily-verse';
 import { getReadingPosition } from '@/lib/reading-position';
-import { useToken } from '@/lib/use-token';
 import { useFocusValue } from '@/lib/use-focus-value';
 
 // Canonical groups, the way a study Bible prints them.
@@ -49,7 +48,6 @@ function rowsFor(from: number, to: number): Row[] {
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const muted = useToken('muted');
   const [testamentKey, setTestamentKey] = useState<TestamentKey>('old');
   const [position] = useFocusValue(getReadingPosition, null);
 
@@ -113,28 +111,7 @@ export default function HomeScreen() {
                 <Text className="mt-2 text-[13px] text-muted">{formatRef(daily)}</Text>
               </Pressable>
             ) : null}
-            {position ? (
-              <Pressable
-                accessibilityRole="button"
-                className="mt-5 flex-row items-center justify-between rounded bg-mark px-4 py-3"
-                onPress={() =>
-                  router.push({
-                    pathname: '/chapter/[index]/[chapter]',
-                    params: {
-                      index: String(position.bookIndex),
-                      chapter: String(position.chapter),
-                    },
-                  })
-                }>
-                <View>
-                  <Text className="text-[12px] text-muted">Continuar leyendo</Text>
-                  <Text className="mt-0.5 font-serif text-[17px] text-ink">
-                    {formatRef(position)}
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={muted} />
-              </Pressable>
-            ) : null}
+            {position ? <ContinueReading position={position} className="mt-5" /> : null}
           </View>
         }
         renderItem={({ item }) => {

@@ -2,8 +2,9 @@ import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-nati
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ContinueReading } from '@/components/continue-reading';
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount, formatRef, isBookIndex } from '@/lib/bible';
+import { BOOKS, chapterCount, isBookIndex } from '@/lib/bible';
 import { getReadingPosition } from '@/lib/reading-position';
 import { useFocusValue } from '@/lib/use-focus-value';
 
@@ -37,22 +38,7 @@ export default function BookScreen() {
         subtitle={`${total} ${total === 1 ? 'capítulo' : 'capítulos'}`}
         onBack={() => router.back()}
       />
-      {here ? (
-        <Pressable
-          accessibilityRole="button"
-          className="mx-5 mt-5 rounded bg-mark px-4 py-3"
-          onPress={() =>
-            router.push({
-              pathname: '/chapter/[index]/[chapter]',
-              params: { index: String(here.bookIndex), chapter: String(here.chapter) },
-            })
-          }>
-          <Text className="text-[12px] text-muted">Continuar leyendo</Text>
-          <Text className="mt-0.5 font-serif text-[17px] text-ink">
-            {formatRef(here)}
-          </Text>
-        </Pressable>
-      ) : null}
+      {here ? <ContinueReading position={here} className="mx-5 mt-5" /> : null}
       <FlatList
         data={chapters}
         keyExtractor={(chapter) => String(chapter)}
