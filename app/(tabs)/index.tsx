@@ -1,14 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { BOOKS, chapterCount, formatRef, verseText } from '@/lib/bible';
 import { verseOfTheDay } from '@/lib/daily-verse';
-import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
+import { getReadingPosition } from '@/lib/reading-position';
 import { useToken } from '@/lib/use-token';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 // Canonical groups, the way a study Bible prints them.
 const SECTIONS = [
@@ -50,21 +51,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const muted = useToken('muted');
   const [testamentKey, setTestamentKey] = useState<TestamentKey>('old');
-  const [position, setPosition] = useState<ReadingPosition | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getReadingPosition().then((saved) => {
-        if (active) setPosition(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
+  const [position] = useFocusValue(getReadingPosition, null);
 
   const testament = TESTAMENTS.find((entry) => entry.key === testamentKey) ?? TESTAMENTS[0];
   const rows = rowsFor(testament.from, testament.to);

@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { BOOKS, chapterCount, formatRef, isBookIndex } from '@/lib/bible';
-import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
+import { getReadingPosition } from '@/lib/reading-position';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 const COLUMNS = 5;
 const H_PADDING = 20;
@@ -16,24 +16,10 @@ export default function BookScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [position, setPosition] = useState<ReadingPosition | null>(null);
+  const [position] = useFocusValue(getReadingPosition, null);
 
   const bookIndex = Number(index);
   const valid = isBookIndex(bookIndex);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getReadingPosition().then((saved) => {
-        if (active) setPosition(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
 
   if (!valid) {
     return null;

@@ -1,6 +1,5 @@
-import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Star } from 'lucide-react-native';
 
@@ -8,26 +7,13 @@ import { ScreenHeader } from '@/components/screen-header';
 import { formatRef, verseText, type VerseRef } from '@/lib/bible';
 import { getFavorites, toggleFavorite } from '@/lib/favorites';
 import { useToken } from '@/lib/use-token';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 export default function FavoritesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accent = useToken('accent');
-  const [favorites, setFavorites] = useState<VerseRef[]>([]);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getFavorites().then((saved) => {
-        if (active) setFavorites(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
+  const [favorites, setFavorites] = useFocusValue<VerseRef[]>(getFavorites, []);
 
   return (
     <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
