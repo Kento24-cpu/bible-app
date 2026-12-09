@@ -3,7 +3,6 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ScreenHeader } from '@/components/screen-header';
 import {
@@ -15,6 +14,7 @@ import {
   type TextSize,
   type ThemeChoice,
 } from '@/lib/preferences';
+import { clearReadingPosition } from '@/lib/reading-position';
 import { useFocusValue } from '@/lib/use-focus-value';
 
 const SIZES: { value: TextSize; label: string }[] = [
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
         text: 'Borrar',
         style: 'destructive',
         onPress: () => {
-          void AsyncStorage.removeItem('reading-position').catch(() => {});
+          void clearReadingPosition().catch(() => {});
         },
       },
     ]);

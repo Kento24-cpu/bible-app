@@ -34,3 +34,7 @@ export async function getReadingPosition(): Promise<ReadingPosition | null> {
 export async function saveReadingPosition(position: ReadingPosition): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify(position));
 }
+
+export async function clearReadingPosition(): Promise<void> {
+  await AsyncStorage.removeItem(KEY);
+}
