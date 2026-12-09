@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { BOOKS, chapterCount, verseText, type VerseRef } from '@/lib/bible';
+import { isBookIndex, isChapter, verseText, type VerseRef } from '@/lib/bible';
 
 const KEY = 'favorites';
 
@@ -20,14 +20,7 @@ function isValidRef(value: unknown): value is VerseRef {
   const { bookIndex, chapter, verse } = value as VerseRef;
 
   return (
-    Number.isInteger(bookIndex) &&
-    bookIndex >= 0 &&
-    bookIndex < BOOKS.length &&
-    Number.isInteger(chapter) &&
-    chapter >= 1 &&
-    chapter <= chapterCount(bookIndex) &&
-    Number.isInteger(verse) &&
-    verseText({ bookIndex, chapter, verse }) !== undefined
+    isBookIndex(bookIndex) && isChapter(bookIndex, chapter) && verseText({ bookIndex, chapter, verse }) !== undefined
   );
 }
 

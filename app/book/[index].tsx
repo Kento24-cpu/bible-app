@@ -4,7 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount } from '@/lib/bible';
+import { BOOKS, chapterCount, formatRef, isBookIndex } from '@/lib/bible';
 import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
 
 const COLUMNS = 5;
@@ -19,7 +19,7 @@ export default function BookScreen() {
   const [position, setPosition] = useState<ReadingPosition | null>(null);
 
   const bookIndex = Number(index);
-  const valid = Number.isInteger(bookIndex) && bookIndex >= 0 && bookIndex < BOOKS.length;
+  const valid = isBookIndex(bookIndex);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,7 +63,7 @@ export default function BookScreen() {
           }>
           <Text className="text-[12px] text-muted">Continuar leyendo</Text>
           <Text className="mt-0.5 font-serif text-[17px] text-ink">
-            {`${BOOKS[here.bookIndex]} ${here.chapter}:${here.verse}`}
+            {formatRef(here)}
           </Text>
         </Pressable>
       ) : null}

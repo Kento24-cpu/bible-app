@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { BOOKS, chapterCount, getVerses } from '@/lib/bible';
+import { isBookIndex, isChapter, verseText } from '@/lib/bible';
 
 export type ReadingPosition = { bookIndex: number; chapter: number; verse: number };
 
@@ -13,14 +13,9 @@ function isValid(value: unknown): value is ReadingPosition {
 
   return (
     Number.isInteger(bookIndex) &&
-    bookIndex >= 0 &&
-    bookIndex < BOOKS.length &&
-    Number.isInteger(chapter) &&
-    chapter >= 1 &&
-    chapter <= chapterCount(bookIndex) &&
-    Number.isInteger(verse) &&
-    verse >= 1 &&
-    getVerses(bookIndex, chapter).some((entry) => entry.verse === verse)
+    isBookIndex(bookIndex) &&
+    isChapter(bookIndex, chapter) &&
+    verseText({ bookIndex, chapter, verse }) !== undefined
   );
 }
 

@@ -2,15 +2,12 @@ import { Platform } from 'react-native';
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 
+export type Verse = { verse: number; text: string };
+export type VerseRef = { bookIndex: number; chapter: number; verse: number };
+
+// Only the parts this app reads; the file also carries a translation title and English book names.
 type BibleData = {
-  translation: string;
-  books: {
-    name: string;
-    chapters: {
-      chapter: number;
-      verses: { verse: number; text: string }[];
-    }[];
-  }[];
+  books: { chapters: { verses: Verse[] }[] }[];
 };
 
 // The text is an asset file, not a module, so a code-only OTA update does not
@@ -102,15 +99,23 @@ export function chapterCount(bookIndex: number): number {
   return books?.[bookIndex]?.chapters.length ?? 0;
 }
 
-export type Verse = { verse: number; text: string };
+export function isBookIndex(value: number): boolean {
+  return Number.isInteger(value) && value >= 0 && value < BOOKS.length;
+}
+
+export function isChapter(bookIndex: number, chapter: number): boolean {
+  return Number.isInteger(chapter) && chapter >= 1 && chapter <= chapterCount(bookIndex);
+}
+
+export function formatRef({ bookIndex, chapter, verse }: VerseRef): string {
+  return `${BOOKS[bookIndex]} ${chapter}:${verse}`;
+}
 
 // Empty slots exist where the 1909 division and the modern verse numbering disagree.
 export function getVerses(bookIndex: number, chapter: number): Verse[] {
   const verses = books?.[bookIndex]?.chapters[chapter - 1]?.verses;
   return verses ? verses.filter((verse) => verse.text.trim() !== '') : [];
 }
-
-export type VerseRef = { bookIndex: number; chapter: number; verse: number };
 
 // Undefined when the reference does not exist in this translation.
 export function verseText({ bookIndex, chapter, verse }: VerseRef): string | undefined {

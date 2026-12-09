@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Share2, Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount, getVerses, type VerseRef } from '@/lib/bible';
+import { BOOKS, chapterCount, getVerses, isBookIndex, isChapter, type VerseRef } from '@/lib/bible';
 import { getFavorites, sameRef, toggleFavorite } from '@/lib/favorites';
 import { getPreferences, READING_SCALE, type TextSize } from '@/lib/preferences';
 import { getReadingPosition, saveReadingPosition } from '@/lib/reading-position';
@@ -23,13 +23,7 @@ export default function ChapterScreen() {
 
   const bookIndex = Number(index);
   const chapterNumber = Number(chapter);
-  const valid =
-    Number.isInteger(bookIndex) &&
-    bookIndex >= 0 &&
-    bookIndex < BOOKS.length &&
-    Number.isInteger(chapterNumber) &&
-    chapterNumber >= 1 &&
-    chapterNumber <= chapterCount(bookIndex);
+  const valid = isBookIndex(bookIndex) && isChapter(bookIndex, chapterNumber);
 
   useFocusEffect(
     useCallback(() => {

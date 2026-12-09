@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount, verseText } from '@/lib/bible';
+import { BOOKS, chapterCount, formatRef, verseText } from '@/lib/bible';
 import { verseOfTheDay } from '@/lib/daily-verse';
 import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
 import { useToken } from '@/lib/use-token';
@@ -123,9 +123,7 @@ export default function HomeScreen() {
                   className="mt-1.5 font-serif text-[15px] leading-6 text-ink">
                   {dailyText}
                 </Text>
-                <Text className="mt-2 text-[13px] text-muted">
-                  {`${BOOKS[daily.bookIndex]} ${daily.chapter}:${daily.verse}`}
-                </Text>
+                <Text className="mt-2 text-[13px] text-muted">{formatRef(daily)}</Text>
               </Pressable>
             ) : null}
             {position ? (
@@ -144,7 +142,7 @@ export default function HomeScreen() {
                 <View>
                   <Text className="text-[12px] text-muted">Continuar leyendo</Text>
                   <Text className="mt-0.5 font-serif text-[17px] text-ink">
-                    {`${BOOKS[position.bookIndex]} ${position.chapter}:${position.verse}`}
+                    {formatRef(position)}
                   </Text>
                 </View>
                 <ChevronRight size={18} color={muted} />

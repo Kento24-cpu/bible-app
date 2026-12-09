@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, verseText, type VerseRef } from '@/lib/bible';
+import { formatRef, verseText, type VerseRef } from '@/lib/bible';
 import { getFavorites, toggleFavorite } from '@/lib/favorites';
 import { useToken } from '@/lib/use-token';
 
@@ -42,7 +42,7 @@ export default function FavoritesScreen() {
           </Text>
         }
         renderItem={({ item }) => {
-          const reference = `${BOOKS[item.bookIndex]} ${item.chapter}:${item.verse}`;
+          const reference = formatRef(item);
 
           return (
             <View className="flex-row items-start gap-3 border-b border-rule py-3">
