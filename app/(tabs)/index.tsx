@@ -1,14 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight } from 'lucide-react-native';
 
+import { ContinueReading } from '@/components/continue-reading';
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount, verseText } from '@/lib/bible';
+import { BOOKS, chapterCount, formatRef, verseText } from '@/lib/bible';
 import { verseOfTheDay } from '@/lib/daily-verse';
-import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
-import { useToken } from '@/lib/use-token';
+import { getReadingPosition } from '@/lib/reading-position';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 // Canonical groups, the way a study Bible prints them.
 const SECTIONS = [
@@ -48,23 +48,8 @@ function rowsFor(from: number, to: number): Row[] {
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const muted = useToken('muted');
   const [testamentKey, setTestamentKey] = useState<TestamentKey>('old');
-  const [position, setPosition] = useState<ReadingPosition | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getReadingPosition().then((saved) => {
-        if (active) setPosition(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
+  const [position] = useFocusValue(getReadingPosition, null);
 
   const testament = TESTAMENTS.find((entry) => entry.key === testamentKey) ?? TESTAMENTS[0];
   const rows = rowsFor(testament.from, testament.to);
@@ -123,33 +108,10 @@ export default function HomeScreen() {
                   className="mt-1.5 font-serif text-[15px] leading-6 text-ink">
                   {dailyText}
                 </Text>
-                <Text className="mt-2 text-[13px] text-muted">
-                  {`${BOOKS[daily.bookIndex]} ${daily.chapter}:${daily.verse}`}
-                </Text>
+                <Text className="mt-2 text-[13px] text-muted">{formatRef(daily)}</Text>
               </Pressable>
             ) : null}
-            {position ? (
-              <Pressable
-                accessibilityRole="button"
-                className="mt-5 flex-row items-center justify-between rounded bg-mark px-4 py-3"
-                onPress={() =>
-                  router.push({
-                    pathname: '/chapter/[index]/[chapter]',
-                    params: {
-                      index: String(position.bookIndex),
-                      chapter: String(position.chapter),
-                    },
-                  })
-                }>
-                <View>
-                  <Text className="text-[12px] text-muted">Continuar leyendo</Text>
-                  <Text className="mt-0.5 font-serif text-[17px] text-ink">
-                    {`${BOOKS[position.bookIndex]} ${position.chapter}:${position.verse}`}
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={muted} />
-              </Pressable>
-            ) : null}
+            {position ? <ContinueReading position={position} className="mt-5" /> : null}
           </View>
         }
         renderItem={({ item }) => {

@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ContinueReading } from '@/components/continue-reading';
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount } from '@/lib/bible';
-import { getReadingPosition, type ReadingPosition } from '@/lib/reading-position';
+import { BOOKS, chapterCount, isBookIndex } from '@/lib/bible';
+import { getReadingPosition } from '@/lib/reading-position';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 const COLUMNS = 5;
 const H_PADDING = 20;
@@ -16,24 +17,10 @@ export default function BookScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [position, setPosition] = useState<ReadingPosition | null>(null);
+  const [position] = useFocusValue(getReadingPosition, null);
 
   const bookIndex = Number(index);
-  const valid = Number.isInteger(bookIndex) && bookIndex >= 0 && bookIndex < BOOKS.length;
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getReadingPosition().then((saved) => {
-        if (active) setPosition(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
+  const valid = isBookIndex(bookIndex);
 
   if (!valid) {
     return null;
@@ -51,22 +38,7 @@ export default function BookScreen() {
         subtitle={`${total} ${total === 1 ? 'capítulo' : 'capítulos'}`}
         onBack={() => router.back()}
       />
-      {here ? (
-        <Pressable
-          accessibilityRole="button"
-          className="mx-5 mt-5 rounded bg-mark px-4 py-3"
-          onPress={() =>
-            router.push({
-              pathname: '/chapter/[index]/[chapter]',
-              params: { index: String(here.bookIndex), chapter: String(here.chapter) },
-            })
-          }>
-          <Text className="text-[12px] text-muted">Continuar leyendo</Text>
-          <Text className="mt-0.5 font-serif text-[17px] text-ink">
-            {`${BOOKS[here.bookIndex]} ${here.chapter}:${here.verse}`}
-          </Text>
-        </Pressable>
-      ) : null}
+      {here ? <ContinueReading position={here} className="mx-5 mt-5" /> : null}
       <FlatList
         data={chapters}
         keyExtractor={(chapter) => String(chapter)}

@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Share2, Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { BOOKS, chapterCount, getVerses, type VerseRef } from '@/lib/bible';
+import { BOOKS, chapterCount, getVerses, isBookIndex, isChapter, type VerseRef } from '@/lib/bible';
 import { getFavorites, sameRef, toggleFavorite } from '@/lib/favorites';
-import { getPreferences, READING_SCALE, type TextSize } from '@/lib/preferences';
+import { DEFAULT_PREFERENCES, getPreferences, READING_SCALE } from '@/lib/preferences';
 import { getReadingPosition, saveReadingPosition } from '@/lib/reading-position';
 import { shareVerse } from '@/lib/share';
+import { useFocusValue } from '@/lib/use-focus-value';
 import { useToken } from '@/lib/use-token';
 
 export default function ChapterScreen() {
@@ -18,18 +19,12 @@ export default function ChapterScreen() {
   const insets = useSafeAreaInsets();
   const accent = useToken('accent');
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
-  const [textSize, setTextSize] = useState<TextSize>('normal');
-  const [favorites, setFavorites] = useState<VerseRef[]>([]);
+  const [preferences] = useFocusValue(getPreferences, DEFAULT_PREFERENCES);
+  const [favorites, setFavorites] = useFocusValue<VerseRef[]>(getFavorites, []);
 
   const bookIndex = Number(index);
   const chapterNumber = Number(chapter);
-  const valid =
-    Number.isInteger(bookIndex) &&
-    bookIndex >= 0 &&
-    bookIndex < BOOKS.length &&
-    Number.isInteger(chapterNumber) &&
-    chapterNumber >= 1 &&
-    chapterNumber <= chapterCount(bookIndex);
+  const valid = isBookIndex(bookIndex) && isChapter(bookIndex, chapterNumber);
 
   useFocusEffect(
     useCallback(() => {
@@ -40,12 +35,6 @@ export default function ChapterScreen() {
         if (active && saved?.bookIndex === bookIndex && saved.chapter === chapterNumber) {
           setSelectedVerse(saved.verse);
         }
-      });
-      getPreferences().then((preferences) => {
-        if (active) setTextSize(preferences.textSize);
-      });
-      getFavorites().then((saved) => {
-        if (active) setFavorites(saved);
       });
 
       return () => {
@@ -60,7 +49,7 @@ export default function ChapterScreen() {
 
   const verses = getVerses(bookIndex, chapterNumber);
   const total = chapterCount(bookIndex);
-  const scale = READING_SCALE[textSize];
+  const scale = READING_SCALE[preferences.textSize];
   const goToChapter = (value: number) =>
     router.replace({
       pathname: '/chapter/[index]/[chapter]',

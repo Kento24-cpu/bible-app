@@ -16,11 +16,6 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { version: '1.2.3' } },
 }));
 
-jest.mock('lucide-react-native', () => ({
-  Download: () => null,
-  Info: () => null,
-}));
-
 const mockCheckForUpdateAsync = jest.mocked(Updates.checkForUpdateAsync);
 const mockFetchUpdateAsync = jest.mocked(Updates.fetchUpdateAsync);
 const mockReloadAsync = jest.mocked(Updates.reloadAsync);

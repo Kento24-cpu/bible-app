@@ -53,4 +53,15 @@ describe('reading screens', () => {
     getByText('1');
     getByText('10');
   });
+
+  test('invalid route params render nothing', async () => {
+    mockParams = { index: 'abc', chapter: '3' };
+    expect((await render(<ChapterScreen />)).toJSON()).toBeNull();
+
+    mockParams = { index: '42', chapter: '99' };
+    expect((await render(<ChapterScreen />)).toJSON()).toBeNull();
+
+    mockParams = { index: '66' };
+    expect((await render(<BookScreen />)).toJSON()).toBeNull();
+  });
 });

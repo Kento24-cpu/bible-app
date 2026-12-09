@@ -1,10 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
-import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ScreenHeader } from '@/components/screen-header';
 import {
@@ -16,6 +14,8 @@ import {
   type TextSize,
   type ThemeChoice,
 } from '@/lib/preferences';
+import { clearReadingPosition } from '@/lib/reading-position';
+import { useFocusValue } from '@/lib/use-focus-value';
 
 const SIZES: { value: TextSize; label: string }[] = [
   { value: 'small', label: 'Pequeño' },
@@ -67,21 +67,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'up-to-date'>('idle');
-  const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-
-      getPreferences().then((saved) => {
-        if (active) setPreferences(saved);
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [])
-  );
+  const [preferences, setPreferences] = useFocusValue(getPreferences, DEFAULT_PREFERENCES);
 
   const update = (patch: Partial<Preferences>) => {
     const next = { ...preferences, ...patch };
@@ -122,7 +108,7 @@ export default function SettingsScreen() {
         text: 'Borrar',
         style: 'destructive',
         onPress: () => {
-          void AsyncStorage.removeItem('reading-position').catch(() => {});
+          void clearReadingPosition().catch(() => {});
         },
       },
     ]);
