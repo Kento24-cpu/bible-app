@@ -54,6 +54,25 @@ describe('favorites', () => {
     expect(seen).toEqual([1, 2]);
   });
 
+  test('keeps both verses when two saves start together', async () => {
+    const other = { bookIndex: 18, chapter: 23, verse: 1 };
+
+    await Promise.all([toggleFavorite(ref), toggleFavorite(other)]);
+
+    expect(await getFavorites()).toEqual([other, ref]);
+  });
+
+  test('a failed save does not block the next one', async () => {
+    const setItem = jest
+      .spyOn(AsyncStorage, 'setItem')
+      .mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(toggleFavorite(ref)).rejects.toThrow('disk full');
+
+    setItem.mockRestore();
+    expect(await toggleFavorite(ref)).toEqual([ref]);
+  });
+
   test('sameRef compares all three parts', () => {
     expect(sameRef(ref, { ...ref })).toBe(true);
     expect(sameRef(ref, { ...ref, verse: 17 })).toBe(false);
