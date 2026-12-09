@@ -5,17 +5,20 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 
 import { loadBible } from '@/lib/bible';
-import { applyTheme, getPreferences } from '@/lib/preferences';
+import { applyTheme, getPreferences, type ThemeChoice } from '@/lib/preferences';
 
 export { ErrorBoundary } from 'expo-router';
 
-SplashScreen.preventAutoHideAsync();
+// Rejects on Fast Refresh, where the splash was already kept up.
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [theme, setTheme] = useState<ThemeChoice>('system');
   const [fontsLoaded, fontError] = useFonts({
     Literata_400Regular: require('../assets/fonts/Literata-Regular.ttf'),
     Literata_600SemiBold: require('../assets/fonts/Literata-SemiBold.ttf'),
@@ -36,14 +39,17 @@ export default function RootLayout() {
   }, [load]);
 
   useEffect(() => {
-    getPreferences().then((saved) => applyTheme(saved.theme));
+    getPreferences().then((saved) => {
+      setTheme(saved.theme);
+      applyTheme(saved.theme);
+    });
   }, []);
 
   const loading = !ready || (!fontsLoaded && !fontError);
 
   useEffect(() => {
     if (!loading) {
-      SplashScreen.hideAsync();
+      void SplashScreen.hideAsync().catch(() => {});
     }
   }, [loading]);
 
@@ -67,9 +73,13 @@ export default function RootLayout() {
     );
   }
 
+  // The app theme is chosen in settings, so the status bar must not follow the system one.
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-      <Stack.Screen name="(tabs)" />
-    </Stack>
+    <>
+      <StatusBar style={theme === 'dark' ? 'light' : theme === 'light' ? 'dark' : 'auto'} />
+      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+        <Stack.Screen name="(tabs)" />
+      </Stack>
+    </>
   );
 }
