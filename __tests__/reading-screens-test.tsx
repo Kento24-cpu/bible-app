@@ -38,7 +38,7 @@ describe('reading screens', () => {
 
     expect(queryByText('Compartir')).toBeNull();
 
-    fireEvent.press(getByLabelText('Versículo 1'));
+    fireEvent.press(getByLabelText(/^Versículo 1:/));
 
     await waitFor(() => getByText('Compartir'));
     fireEvent.press(getByText('Guardar'));

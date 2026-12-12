@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +6,15 @@ import { Share2, Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { goBack } from '@/lib/back';
-import { BOOKS, chapterCount, getVerses, isBookIndex, isChapter, type VerseRef } from '@/lib/bible';
+import {
+  BOOKS,
+  chapterCount,
+  getVerses,
+  isBookIndex,
+  isChapter,
+  type Verse,
+  type VerseRef,
+} from '@/lib/bible';
 import { getFavorites, sameRef, toggleFavorite } from '@/lib/favorites';
 import { DEFAULT_PREFERENCES, getPreferences, READING_SCALE } from '@/lib/preferences';
 import { getReadingPosition, saveReadingPosition } from '@/lib/reading-position';
@@ -22,6 +30,10 @@ export default function ChapterScreen() {
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
   const [preferences] = useFocusValue(getPreferences, DEFAULT_PREFERENCES);
   const [favorites, setFavorites] = useFocusValue<VerseRef[]>(getFavorites, []);
+  const listRef = useRef<FlatList<Verse>>(null);
+  // Verse to bring into view once the list has laid out, so the restored position is visible.
+  const revealIndex = useRef<number | null>(null);
+  const revealRetry = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const bookIndex = Number(index);
   const chapterNumber = Number(chapter);
@@ -32,9 +44,13 @@ export default function ChapterScreen() {
       let active = true;
 
       setSelectedVerse(null);
+      revealIndex.current = null;
       getReadingPosition().then((saved) => {
         if (active && saved?.bookIndex === bookIndex && saved.chapter === chapterNumber) {
           setSelectedVerse(saved.verse);
+          revealIndex.current = getVerses(bookIndex, chapterNumber).findIndex(
+            (verse) => verse.verse === saved.verse
+          );
         }
       });
 
@@ -44,12 +60,39 @@ export default function ChapterScreen() {
     }, [bookIndex, chapterNumber])
   );
 
+  useEffect(
+    () => () => {
+      if (revealRetry.current !== null) clearTimeout(revealRetry.current);
+    },
+    []
+  );
+
+  // onContentSizeChange does not fire on web, so the scroll waits one frame after the
+  // restored verse renders, when the list has a real layout.
+  useEffect(() => {
+    const index = revealIndex.current;
+
+    if (index === null) return;
+
+    const frame = requestAnimationFrame(() => {
+      revealIndex.current = null;
+      if (index > 0) {
+        listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.2 });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [selectedVerse]);
+
   if (!valid) {
     return null;
   }
 
   const verses = getVerses(bookIndex, chapterNumber);
   const total = chapterCount(bookIndex);
+  const scrollToVerse = (index: number) =>
+    listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.2 });
+
   const scale = READING_SCALE[preferences.textSize];
   const goToChapter = (value: number) =>
     router.replace({
@@ -91,9 +134,19 @@ export default function ChapterScreen() {
         trailing={<Text className="pb-1.5 text-[12px] text-muted">Reina-Valera 1909</Text>}
       />
       <FlatList
+        ref={listRef}
         data={verses}
         keyExtractor={(verse) => String(verse.verse)}
         contentContainerClassName="gap-1.5 px-4 pb-6 pt-5"
+        // A row past the rendered window has no measured height yet: land near it, then
+        // scroll again once the list has laid that row out.
+        onScrollToIndexFailed={({ index, averageItemLength }) => {
+          listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
+          revealRetry.current = setTimeout(() => {
+            revealRetry.current = null;
+            scrollToVerse(index);
+          }, 100);
+        }}
         renderItem={({ item }) => {
           const selected = item.verse === selectedVerse;
 
@@ -101,7 +154,8 @@ export default function ChapterScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`Versículo ${item.verse}`}
+              // The label replaces the children, so it must carry the verse itself.
+              accessibilityLabel={`Versículo ${item.verse}: ${item.text}`}
               onPress={() => selectVerse(item.verse)}
               className={`-mx-1 rounded px-3 py-1.5 ${selected ? 'bg-mark' : ''}`}>
               <Text
