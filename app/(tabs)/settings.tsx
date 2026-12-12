@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -117,7 +117,7 @@ export default function SettingsScreen() {
   return (
     <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
       <ScreenHeader title="Ajustes" />
-      <View className="mt-6 px-5">
+      <ScrollView contentContainerClassName="px-5 pb-10 pt-6">
         <Text className="text-[13px] font-semibold text-muted">Lectura</Text>
         <View className="mt-1 flex-row items-center justify-between border-b border-rule py-2">
           <Text className="text-[15px] text-ink">Tamaño</Text>
@@ -167,7 +167,7 @@ export default function SettingsScreen() {
         {updateState === 'up-to-date' ? (
           <Text className="py-2 text-[13px] text-muted">Ya estás al día</Text>
         ) : null}
-      </View>
+      </ScrollView>
     </View>
   );
 }
