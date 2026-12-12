@@ -6,9 +6,10 @@ import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useUniwind } from 'uniwind';
 
 import { loadBible } from '@/lib/bible';
-import { applyTheme, getPreferences, type ThemeChoice } from '@/lib/preferences';
+import { applyTheme, getPreferences } from '@/lib/preferences';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -16,9 +17,11 @@ export { ErrorBoundary } from 'expo-router';
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  // Resolved theme of the whole app, so the status bar follows a change made in settings.
+  const { theme } = useUniwind();
   const [ready, setReady] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [theme, setTheme] = useState<ThemeChoice>('system');
   const [fontsLoaded, fontError] = useFonts({
     Literata_400Regular: require('../assets/fonts/Literata-Regular.ttf'),
     Literata_600SemiBold: require('../assets/fonts/Literata-SemiBold.ttf'),
@@ -38,14 +41,15 @@ export default function RootLayout() {
     void load();
   }, [load]);
 
+  // Waiting for the saved theme keeps the first frame from flashing the wrong one.
   useEffect(() => {
-    getPreferences().then((saved) => {
-      setTheme(saved.theme);
+    void getPreferences().then((saved) => {
       applyTheme(saved.theme);
+      setPreferencesReady(true);
     });
   }, []);
 
-  const loading = !ready || (!fontsLoaded && !fontError);
+  const loading = !ready || !preferencesReady || (!fontsLoaded && !fontError);
 
   useEffect(() => {
     if (!loading) {
@@ -76,7 +80,7 @@ export default function RootLayout() {
   // The app theme is chosen in settings, so the status bar must not follow the system one.
   return (
     <>
-      <StatusBar style={theme === 'dark' ? 'light' : theme === 'light' ? 'dark' : 'auto'} />
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" />
       </Stack>

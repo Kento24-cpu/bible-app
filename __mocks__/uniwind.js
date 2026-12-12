@@ -2,4 +2,5 @@
 module.exports = {
   Uniwind: { setTheme: () => {} },
   useCSSVariable: () => undefined,
+  useUniwind: () => ({ theme: 'light', hasAdaptiveThemes: false }),
 };
