@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContinueReading } from '@/components/continue-reading';
 import { ScreenHeader } from '@/components/screen-header';
+import { goBack } from '@/lib/back';
 import { BOOKS, chapterCount, isBookIndex } from '@/lib/bible';
 import { getReadingPosition } from '@/lib/reading-position';
 import { useFocusValue } from '@/lib/use-focus-value';
@@ -36,7 +37,7 @@ export default function BookScreen() {
       <ScreenHeader
         title={BOOKS[bookIndex]}
         subtitle={`${total} ${total === 1 ? 'capítulo' : 'capítulos'}`}
-        onBack={() => router.back()}
+        onBack={goBack}
       />
       {here ? <ContinueReading position={here} className="mx-5 mt-5" /> : null}
       <FlatList

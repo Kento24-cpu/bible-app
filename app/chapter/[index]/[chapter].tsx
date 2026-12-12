@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Share2, Star } from 'lucide-react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
+import { goBack } from '@/lib/back';
 import { BOOKS, chapterCount, getVerses, isBookIndex, isChapter, type VerseRef } from '@/lib/bible';
 import { getFavorites, sameRef, toggleFavorite } from '@/lib/favorites';
 import { DEFAULT_PREFERENCES, getPreferences, READING_SCALE } from '@/lib/preferences';
@@ -86,7 +87,7 @@ export default function ChapterScreen() {
     <View className="flex-1 bg-paper" style={{ paddingTop: insets.top }}>
       <ScreenHeader
         title={`${BOOKS[bookIndex]} ${chapterNumber}`}
-        onBack={() => router.back()}
+        onBack={goBack}
         trailing={<Text className="pb-1.5 text-[12px] text-muted">Reina-Valera 1909</Text>}
       />
       <FlatList
